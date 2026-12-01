@@ -12,6 +12,11 @@ built with and how to set them up.
 | M.2 NVMe SSD | faster and more durable than an SD card | no |
 | OLED module for the Argon ONE V5 | status display and a button | no |
 
+Tested configuration: Raspberry Pi 5 in an Argon ONE V5 case with NVMe SSD
+and OLED module, Raspberry Pi OS Lite (64-bit) based on Debian 13
+("trixie"), booted from the SSD, installed with
+`deploy/install.sh --with-oled`, without Argon's own script.
+
 ## OLED status display
 
 The display shows the host name, IP address, the active building and its
@@ -148,13 +153,18 @@ Stagebox has no special handling for the boot medium. Write Raspberry Pi OS
 Lite (64-bit) to the SSD with Raspberry Pi Imager, using a USB adapter or a
 running system on an SD card, then install Stagebox as usual.
 
-Whether the Pi boots from the SSD is a matter of the Raspberry Pi itself:
+In the tested configuration (see above) the Pi started from the freshly
+written SSD without any change to `config.txt`.
 
-- `dtparam=pciex1` in `/boot/firmware/config.txt` enables the PCIe connector.
-- The boot order is set with `sudo raspi-config` (Advanced Options, Boot
-  Order) or in the bootloader configuration (`sudo rpi-eeprom-config --edit`).
-  `BOOT_ORDER=0xf416` tries the SSD first, then the SD card.
-- Adapters that do not follow the HAT+ specification also need
+The boot order is stored in the bootloader of the Raspberry Pi, not on the
+SSD. If your Pi does not start from the SSD:
+
+- Remove the SD card, or put the SSD first in the boot order with
+  `sudo raspi-config` (Advanced Options, Boot Order) or with
+  `sudo rpi-eeprom-config --edit` and `BOOT_ORDER=0xf416`.
+- Adapters that do not follow the HAT+ specification may also need
   `PCIE_PROBE=1` in the bootloader configuration.
+- `dtparam=pciex1` in `/boot/firmware/config.txt` enables the PCIe connector
+  for a system that was started from another medium.
 
 See the Raspberry Pi documentation for details.
