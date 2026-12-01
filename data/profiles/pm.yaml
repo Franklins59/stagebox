@@ -1,0 +1,25 @@
+# PM Profile (meter-only)
+# For: Shelly PM Mini Gen3 and similar pure power meters.
+#
+# These devices have no switch/input/cover components — they only expose
+# a PM1 metering channel and are read by an external system (e.g. Home
+# Assistant) via polling. There is nothing to configure in Stage 4, so this
+# profile intentionally defines no shelly_profile and no components.
+#
+# Effect: Stage 4 matches the device, performs no configuration changes,
+# and marks it as stage_completed = 4 (apply_profile_to_device returns
+# ok=True when the device is reachable and no errors occur).
+
+name: PM
+description: |
+  Meter-only profile for pure power meters (no switch/input/cover).
+  Stage 4 makes no configuration changes; the device is only marked
+  as completed. Intended for devices polled by an external server.
+
+device_types:
+  # Gen3
+  - S3PM-001PCEU16   # Shelly PM Mini Gen3
+
+scripts: []
+
+webhooks: []

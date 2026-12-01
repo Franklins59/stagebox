@@ -1,0 +1,3 @@
+# Stagebox: the web UI runs system commands (apt, mount, reboot) as root.
+# See "Security notes" in the README before using this on a shared system.
+coredev ALL=(ALL) NOPASSWD: ALL

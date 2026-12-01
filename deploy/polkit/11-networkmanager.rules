@@ -1,0 +1,8 @@
+// Stagebox: allow the service user to control NetworkManager
+// (Stage 1 connects wlan0 to the access point of each Shelly).
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 &&
+        subject.user == "coredev") {
+        return polkit.Result.YES;
+    }
+});

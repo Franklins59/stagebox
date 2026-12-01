@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stagebox · Scout</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scout.css') }}">
+</head>
+<body class="scout-body">
+
+    <!-- Header -->
+    <header class="scout-header">
+        <a href="/" class="scout-back-btn" data-i18n="scout.back">
+            ← Back
+        </a>
+        <h1>
+            🔍 <span data-i18n="scout.title">Scout</span>
+            <span class="scout-subtitle" data-i18n="scout.subtitle">
+                Scan Existing Installation
+            </span>
+        </h1>
+        <div class="scout-version" title="Scout module version">
+            v{{ scout_version }}
+        </div>
+    </header>
+
+    <main class="scout-main">
+
+        <!-- Step 1: Subnet Input -->
+        <section class="scout-card">
+            <h2 data-i18n="scout.step_subnet">1. Subnet to scan</h2>
+            <div class="scout-form-row">
+                <label for="scout-cidr" data-i18n="scout.cidr_label">
+                    CIDR
+                </label>
+                <input
+                    id="scout-cidr"
+                    type="text"
+                    placeholder="192.168.1.0/24"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                <button
+                    id="scout-detect-btn"
+                    class="btn btn-secondary"
+                    type="button"
+                    data-i18n="scout.detect"
+                    title="Auto-detect Stagebox subnet">
+                    Auto-detect
+                </button>
+            </div>
+            <p class="scout-hint" data-i18n="scout.cidr_hint">
+                Format: 192.168.1.0/24 (max /20, 4096 addresses).
+            </p>
+
+            <div class="scout-form-row scout-form-actions">
+                <button
+                    id="scout-scan-btn"
+                    class="btn btn-primary"
+                    type="button"
+                    data-i18n="scout.start_scan">
+                    ▶ Start Scan
+                </button>
+                <button
+                    id="scout-clear-btn"
+                    class="btn btn-secondary"
+                    type="button"
+                    style="display: none;"
+                    data-i18n="scout.clear">
+                    🗑 Clear results
+                </button>
+            </div>
+        </section>
+
+        <!-- Spinner -->
+        <section id="scout-spinner" class="scout-card scout-spinner-section"
+                 style="display: none;">
+            <div class="scout-spinner"></div>
+            <p class="scout-spinner-text" data-i18n="scout.scanning">
+                Scanning network — this can take up to 90 seconds...
+            </p>
+            <p class="scout-spinner-detail">
+                <span data-i18n="scout.scanning_detail">
+                    Stage 1: ping sweep · Stage 2: vendor lookup ·
+                    Stage 3: Shelly probe · Stage 4: classification
+                </span>
+            </p>
+        </section>
+
+        <!-- Error -->
+        <section id="scout-error" class="scout-card scout-error-section"
+                 style="display: none;">
+            <h2>⚠ <span data-i18n="scout.error_title">Scan failed</span></h2>
+            <p id="scout-error-msg"></p>
+        </section>
+
+        <!-- Results -->
+        <section id="scout-results" class="scout-card" style="display: none;">
+            <div class="scout-results-header">
+                <h2 data-i18n="scout.results_title">Results</h2>
+                <div class="scout-summary" id="scout-summary"></div>
+            </div>
+
+            <div class="scout-toolbar">
+                <div class="scout-filter">
+                    <label>
+                        <input type="radio" name="scout-filter" value="all"
+                               checked>
+                        <span data-i18n="scout.filter_all">All</span>
+                        (<span id="scout-count-all">0</span>)
+                    </label>
+                    <label>
+                        <input type="radio" name="scout-filter" value="shelly">
+                        <span data-i18n="scout.filter_shelly">
+                            Shellys only
+                        </span>
+                        (<span id="scout-count-shelly">0</span>)
+                    </label>
+                </div>
+                <div class="scout-export">
+                    <button
+                        id="scout-pdf-all-btn"
+                        class="btn btn-secondary"
+                        type="button"
+                        data-i18n="scout.export_all_pdf">
+                        📄 Export all (PDF)
+                    </button>
+                    <button
+                        id="scout-pdf-shelly-btn"
+                        class="btn btn-secondary"
+                        type="button"
+                        data-i18n="scout.export_shelly_pdf">
+                        📄 Export Shellys only (PDF)
+                    </button>
+                </div>
+            </div>
+
+            <div class="scout-table-wrap">
+                <table class="scout-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="scout.col_ip">IP</th>
+                            <th data-i18n="scout.col_mac">MAC</th>
+                            <th data-i18n="scout.col_ping">Ping</th>
+                            <th data-i18n="scout.col_vendor">Vendor</th>
+                            <th data-i18n="scout.col_shelly">Shelly</th>
+                            <th data-i18n="scout.col_fw">Firmware</th>
+                            <th data-i18n="scout.col_hostname">Hostname</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scout-results-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pool Suggestion -->
+        <section id="scout-pool" class="scout-card" style="display: none;">
+            <h2 data-i18n="scout.pool_title">Pool search</h2>
+            <p class="scout-hint" data-i18n="scout.pool_hint">
+                Find a contiguous free IP range large enough to hold the
+                Shelly pool. Stagebox Stage 2 will move the Shellys into
+                the chosen range later.
+            </p>
+
+            <div class="scout-pool-form">
+                <div class="scout-pool-required-block">
+                    <div class="scout-form-row">
+                        <label data-i18n="scout.pool_dhcp_label">
+                            DHCP range (from router):
+                        </label>
+                        <span class="scout-required-mark">*</span>
+                        <input id="scout-dhcp-start" type="text"
+                               class="scout-ip-input"
+                               placeholder="192.168.1.50"
+                               autocomplete="off" spellcheck="false">
+                        <span class="scout-pool-sep">–</span>
+                        <input id="scout-dhcp-end" type="text"
+                               class="scout-ip-input"
+                               placeholder="192.168.1.149"
+                               autocomplete="off" spellcheck="false">
+                    </div>
+
+                    <div class="scout-form-row">
+                        <label class="scout-checkbox-label">
+                            <input id="scout-no-dhcp" type="checkbox">
+                            <span data-i18n="scout.pool_no_dhcp">
+                                No DHCP / all static
+                            </span>
+                        </label>
+                    </div>
+
+                    <p id="scout-pool-validation-hint"
+                       class="scout-pool-validation-hint"
+                       data-i18n="scout.pool_dhcp_required">
+                        Enter the DHCP range from your router, or check
+                        "No DHCP / all static" to confirm there is none.
+                    </p>
+                </div>
+
+                <div class="scout-form-row">
+                    <label for="scout-reserve" data-i18n="scout.pool_reserve">
+                        Reserve:
+                    </label>
+                    <input id="scout-reserve" type="number"
+                           min="0" max="500" step="1" value="10"
+                           class="scout-num-input">
+                    <span class="scout-pool-required" id="scout-pool-required">
+                    </span>
+                </div>
+
+                <div class="scout-form-row scout-form-actions">
+                    <button id="scout-pool-btn"
+                            class="btn btn-primary"
+                            type="button"
+                            disabled
+                            data-i18n="scout.pool_compute">
+                        🧮 Find free ranges
+                    </button>
+                </div>
+            </div>
+
+            <div id="scout-pool-result" style="display: none;">
+                <h3 data-i18n="scout.pool_results_title"
+                    class="scout-pool-results-title">
+                    Free contiguous ranges
+                </h3>
+                <table class="scout-table scout-pool-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="scout.pool_col_start">Start</th>
+                            <th data-i18n="scout.pool_col_end">End</th>
+                            <th data-i18n="scout.pool_col_size">Size</th>
+                            <th data-i18n="scout.pool_col_status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scout-pool-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- i18n -->
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <!-- Scout app -->
+    <script src="{{ url_for('static', filename='js/scout.js') }}"></script>
+
+</body>
+</html>

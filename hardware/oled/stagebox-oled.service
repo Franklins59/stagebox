@@ -1,0 +1,19 @@
+[Unit]
+Description=Stagebox OLED Display Service
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+Group=gpio
+ExecStart=/usr/bin/python3 /home/coredev/stagebox/hardware/oled/stagebox-oled.py
+ExecStop=/usr/bin/python3 /home/coredev/stagebox/hardware/oled/stagebox-oled.py --off
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

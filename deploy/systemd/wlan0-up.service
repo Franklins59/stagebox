@@ -1,0 +1,15 @@
+[Unit]
+Description=Bring wlan0 up for Stagebox (scan for Shelly access points)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+# A leading "-" keeps the unit from failing on systems without Wi-Fi.
+ExecStart=-/usr/sbin/rfkill unblock wlan
+ExecStart=-/usr/bin/nmcli radio wifi on
+ExecStart=-/usr/sbin/ip link set wlan0 up
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,73 @@
+# Dual Cover Profile
+# For: Shelly Pro Dual Cover PM (two independent covers on one device)
+#
+# UNTESTED on real hardware as of 2026-10. The device is cover-only
+# (no switch profile), so no shelly_profile switch is needed.
+# Input pairing is fixed by firmware:
+#   input:0 + input:1 -> cover:0 (open / close)
+#   input:2 + input:3 -> cover:1 (open / close)
+
+name: DualCover
+description: |
+  Two independent covers (shutters/blinds) with power metering.
+  Inputs configured as momentary push buttons, two per cover (dual mode).
+  Run calibration (Cover.Calibrate) per cover after installation so
+  maxtime_open/close and positioning work correctly.
+
+device_types:
+  # Pro
+  - SPSH-002PE16EU   # Shelly Pro Dual Cover PM
+  - ProDualCoverPM   # app name fallback (unverified spelling)
+
+components:
+  cover:0:
+    name: null                  # Will be set from friendly_name
+    in_mode: dual               # dual (2 buttons) | single (1 button cycles) | detached
+    initial_state: stopped      # open | closed | stopped
+    maxtime_open: 60.0          # Overwritten by calibration
+    maxtime_close: 60.0
+    swap_inputs: false
+    invert_directions: false
+    obstruction_detection:
+      enable: false
+      direction: both           # open | close | both
+      action: stop              # stop | reverse
+      power_thr: 1000           # Watts
+
+  cover:1:
+    name: null
+    in_mode: dual
+    initial_state: stopped
+    maxtime_open: 60.0
+    maxtime_close: 60.0
+    swap_inputs: false
+    invert_directions: false
+    obstruction_detection:
+      enable: false
+      direction: both
+      action: stop
+      power_thr: 1000
+
+  input:0:
+    name: Cover 1 Up
+    type: button                # button = momentary push button (Taster)
+    invert: false
+
+  input:1:
+    name: Cover 1 Down
+    type: button
+    invert: false
+
+  input:2:
+    name: Cover 2 Up
+    type: button
+    invert: false
+
+  input:3:
+    name: Cover 2 Down
+    type: button
+    invert: false
+
+scripts: []
+
+webhooks: []

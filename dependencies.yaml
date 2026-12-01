@@ -1,0 +1,126 @@
+# =============================================================================
+# Stagebox Dependencies
+# =============================================================================
+# This file defines all required system packages and Python packages.
+# It is the single source of truth and is used by:
+#   1. deploy/install.sh - to install the packages (also on updates)
+#   2. System Updates - to check for missing dependencies
+#   3. System Updates - to filter relevant apt updates (prefix list below)
+#
+# Keep the list format simple (one "- name" entry per line): the installer
+# reads it before any YAML library is available.
+# =============================================================================
+
+# Version of this dependency spec (for future migrations)
+spec_version: 1
+
+# -----------------------------------------------------------------------------
+# APT Packages (System)
+# -----------------------------------------------------------------------------
+apt:
+  # Core system
+  - python3
+  - python3-pip
+  - python3-venv
+  - curl
+  - wget
+  - git
+  - rsync
+  - sudo
+  - dosfstools
+
+  # Python libraries (from the distribution)
+  - python3-flask
+  - python3-yaml
+  - python3-requests
+  - python3-pil
+
+  # Networking
+  - network-manager
+  - wpasupplicant
+  - polkitd
+  - iw
+  - rfkill
+
+  # Report Feature (v1.2.0+)
+  - libpango-1.0-0
+  - libpangocairo-1.0-0
+  - libgdk-pixbuf-2.0-0
+  - libffi-dev
+  - libcairo2
+
+# -----------------------------------------------------------------------------
+# APT Packages for the optional OLED display
+# -----------------------------------------------------------------------------
+# Only installed with "deploy/install.sh --with-oled" (see hardware/README.md)
+apt_oled:
+  - python3-luma.oled
+  - python3-libgpiod
+  - i2c-tools
+  - fonts-dejavu-core
+
+# -----------------------------------------------------------------------------
+# PIP Packages (Python)
+# -----------------------------------------------------------------------------
+pip:
+  # Core (normally satisfied by the python3-* packages above)
+  - Flask>=2.0
+  - PyYAML>=6.0
+  - requests>=2.28
+  
+  # Report Feature (v1.2.0+)
+  - qrcode>=7.4
+  - weasyprint>=60.0
+  - openpyxl>=3.1
+
+# -----------------------------------------------------------------------------
+# APT Update Whitelist
+# -----------------------------------------------------------------------------
+# Prefixes for packages that should appear in "System Updates"
+# Security updates are always shown regardless of this list
+apt_update_prefixes:
+  # Kernel & firmware
+  - linux-
+  - raspi-
+  - rpi-
+  - firmware-
+  - raspberrypi-
+  
+  # Core system
+  - systemd
+  - sudo
+  - apt
+  - dpkg
+  - libc6
+  - libc-bin
+  - libgcc
+  - libstdc++
+  - base-files
+  - tzdata
+  
+  # Security
+  - openssl
+  - libssl
+  - ca-certificates
+  - openssh
+  - libssh
+  
+  # Networking
+  - networkmanager
+  - network-manager
+  - dhcpcd
+  - wpasupplicant
+  - curl
+  - wget
+  - libcurl
+  
+  # Python
+  - python3
+  - python-
+  - libpython
+  
+  # Stagebox dependencies
+  - libpango
+  - libcairo
+  - libgdk-pixbuf
+  - libffi

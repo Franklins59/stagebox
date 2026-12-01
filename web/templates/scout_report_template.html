@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scout Discovery Report - {{ cidr or 'subnet' }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm 15mm 20mm 15mm;
+            @bottom-center {
+                content: "Page " counter(page) " / " counter(pages);
+                font-size: 9pt;
+                color: #666;
+            }
+            @bottom-right {
+                content: "Powered by Stagebox";
+                font-size: 8pt;
+                color: #999;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header (matches installation report style) */
+        .header {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #2a5298;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-left {
+            vertical-align: top;
+        }
+
+        .header-right {
+            text-align: right;
+            vertical-align: top;
+            width: 200px;
+        }
+
+        .logo {
+            max-width: 180px;
+            max-height: 80px;
+        }
+
+        .company-info {
+            font-size: 9pt;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .company-info p {
+            margin: 2px 0;
+        }
+
+        h1 {
+            font-size: 18pt;
+            color: #2a5298;
+            margin: 0 0 5px 0;
+        }
+
+        .report-meta {
+            font-size: 9pt;
+            color: #666;
+        }
+
+        /* Object Info Box (here: scan parameters) */
+        .object-info {
+            background: #f5f7fa;
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .object-info h2 {
+            font-size: 12pt;
+            color: #2a5298;
+            margin: 0 0 6px 0;
+        }
+
+        .object-info-table {
+            font-size: 9pt;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .object-info-table td {
+            padding: 2px 10px 2px 0;
+            vertical-align: top;
+        }
+
+        .object-info-table .label {
+            color: #666;
+            white-space: nowrap;
+            width: 1px;
+        }
+
+        /* Summary box (green, like installation report) */
+        .summary-box {
+            background: #e8f4e8;
+            border: 1px solid #28a745;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .summary-box h3 {
+            color: #28a745;
+            margin: 0 0 6px 0;
+            font-size: 11pt;
+        }
+
+        .summary-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .summary-table td {
+            text-align: center;
+            padding: 0 15px 0 0;
+            vertical-align: top;
+        }
+
+        .summary-number {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .summary-label {
+            font-size: 8pt;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .gen-grid {
+            font-size: 9pt;
+            color: #444;
+        }
+
+        .gen-pill {
+            display: inline-block;
+            background: #fff;
+            border: 1px solid #c8d8e8;
+            border-radius: 3px;
+            padding: 1px 6px;
+            margin: 0 3px 2px 0;
+            font-size: 8pt;
+            color: #2a5298;
+            font-weight: 600;
+        }
+
+        /* Pool recommendation box */
+        .pool-box {
+            background: #fff8e6;
+            border: 1px solid #d4a14a;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .pool-box h3 {
+            color: #8a5a14;
+            margin: 0 0 6px 0;
+            font-size: 11pt;
+        }
+
+        .pool-meta {
+            font-size: 9pt;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .pool-meta-row {
+            margin: 2px 0;
+        }
+
+        table.pool-ranges {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            margin-top: 4px;
+        }
+
+        table.pool-ranges th {
+            background: #f0e6c8;
+            color: #5a3e0e;
+            font-weight: 600;
+            text-align: left;
+            padding: 4px 6px;
+            border-bottom: 1px solid #c5a456;
+        }
+
+        table.pool-ranges td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #f0e0bb;
+            vertical-align: middle;
+        }
+
+        table.pool-ranges tr.is-recommended td {
+            background: #e7f5ec;
+            font-weight: 600;
+        }
+
+        table.pool-ranges tr.is-fits td {
+            background: #f3f7fb;
+        }
+
+        table.pool-ranges tr.is-toosmall td {
+            color: #999;
+        }
+
+        .pool-status-rec   { color: #28a745; font-weight: 600; }
+        .pool-status-fits  { color: #2a5298; font-weight: 600; }
+        .pool-status-small { color: #999; font-style: italic; }
+
+        /* Section header */
+        .section-header {
+            background: #2a5298;
+            color: white;
+            padding: 8px 12px;
+            font-size: 11pt;
+            font-weight: 600;
+            margin: 12px 0 8px 0;
+        }
+
+        /* Device Overview always starts on a new page so the table
+           never gets a few orphan rows squeezed in below the summary. */
+        .section-header.device-overview {
+            page-break-before: always;
+        }
+
+        /* Device table */
+        table.devices {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+        }
+
+        table.devices thead {
+            display: table-header-group;
+        }
+
+        table.devices th {
+            background: #f0f0f0;
+            color: #333;
+            font-weight: 600;
+            text-align: left;
+            padding: 5px 6px;
+            border-bottom: 2px solid #ddd;
+            white-space: nowrap;
+        }
+
+        table.devices td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        table.devices tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        table.devices tr.is-shelly {
+            background: #eef4ff;
+        }
+
+        table.devices tr.is-shelly:nth-child(even) {
+            background: #e6efff;
+        }
+
+        table.devices tr.is-privacy td {
+            color: #888;
+            font-style: italic;
+        }
+
+        .mono {
+            font-family: 'Courier New', monospace;
+            font-size: 7.5pt;
+        }
+
+        .gen-badge {
+            display: inline-block;
+            font-size: 7pt;
+            font-weight: 600;
+            padding: 1px 4px;
+            border-radius: 3px;
+            background: #2a5298;
+            color: #fff;
+            margin-right: 3px;
+        }
+
+        .ping-yes {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .ping-no {
+            color: #bbb;
+        }
+
+        /* Footer */
+        .footer-info {
+            margin-top: 15px;
+            font-size: 8pt;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Logo and Company Info -->
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="header-left">
+                    <h1>Scout Discovery Report</h1>
+                    <div class="report-meta">
+                        Generated: {{ report_date }}
+                        {% if only_shelly %}
+                        <br>Filter: <strong>Shelly devices only</strong>
+                        {% endif %}
+                    </div>
+                </td>
+                <td class="header-right">
+                    {% if installer_logo %}
+                    <img src="{{ installer_logo }}" alt="Logo" class="logo"><br>
+                    {% endif %}
+                    {% if installer_profile.company_name %}
+                    <div class="company-info">
+                        <p><strong>{{ installer_profile.company_name }}</strong></p>
+                        {% if installer_profile.phone %}<p>Tel: {{ installer_profile.phone }}</p>{% endif %}
+                        {% if installer_profile.email %}<p>{{ installer_profile.email }}</p>{% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Scan Information -->
+    <div class="object-info">
+        <h2>Scan Information</h2>
+        <table class="object-info-table">
+            <tr>
+                <td class="label">Subnet:</td>
+                <td class="mono"><strong>{{ cidr or '—' }}</strong></td>
+            </tr>
+            <tr>
+                <td class="label">Scan started:</td>
+                <td class="mono">{{ started_at or '—' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Scan completed:</td>
+                <td class="mono">{{ completed_at or '—' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-box">
+        <h3>Summary</h3>
+        <table class="summary-table">
+            <tr>
+                <td>
+                    <div class="summary-number">{{ summary.total }}</div>
+                    <div class="summary-label">Devices total</div>
+                </td>
+                <td>
+                    <div class="summary-number">{{ summary.shelly_total }}</div>
+                    <div class="summary-label">Shellys</div>
+                </td>
+                <td>
+                    <div class="summary-number">{{ summary.privacy_mac }}</div>
+                    <div class="summary-label">Privacy MACs</div>
+                </td>
+                <td style="width: 50%; text-align: left; padding-left: 10px;">
+                    <div class="summary-label">Generations</div>
+                    <div class="gen-grid">
+                    {% if summary.shelly_gens %}
+                        {% for gen, count in summary.shelly_gens.items() %}
+                            <span class="gen-pill">G{{ gen }}: {{ count }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span style="color:#999;">none</span>
+                    {% endif %}
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Pool Recommendation -->
+    {% if pool %}
+    <div class="pool-box">
+        <h3>Pool Recommendation</h3>
+        <div class="pool-meta">
+            <div class="pool-meta-row">
+                <strong>{{ pool.shelly_count }}</strong> Shellys found,
+                reserve <strong>{{ pool.reserve }}</strong> →
+                need <strong>{{ pool.required }}</strong> contiguous IPs
+            </div>
+            <div class="pool-meta-row">
+                {% if pool.no_dhcp %}
+                    DHCP excluded: <strong>none / all static</strong>
+                {% elif pool.dhcp_start and pool.dhcp_end %}
+                    DHCP excluded:
+                    <strong class="mono">{{ pool.dhcp_start }} – {{ pool.dhcp_end }}</strong>
+                {% else %}
+                    DHCP excluded: <em>not specified</em>
+                {% endif %}
+            </div>
+        </div>
+
+        <table class="pool-ranges">
+            <thead>
+                <tr>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in pool.ranges %}
+                <tr class="{% if r.recommended %}is-recommended{% elif r.fits %}is-fits{% else %}is-toosmall{% endif %}">
+                    <td class="mono">{{ r.start }}</td>
+                    <td class="mono">{{ r.end }}</td>
+                    <td>{{ r.size }}</td>
+                    <td>
+                        {% if r.recommended %}
+                            <span class="pool-status-rec">✓ recommended</span>
+                        {% elif r.fits %}
+                            <span class="pool-status-fits">fits</span>
+                        {% else %}
+                            <span class="pool-status-small">too small</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if pool.ranges|length == 0 %}
+                <tr>
+                    <td colspan="4" style="text-align:center; color:#999; font-style:italic; padding:8px;">
+                        No free ranges found
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Device Overview -->
+    <div class="section-header device-overview">Device Overview</div>
+
+    <table class="devices">
+        <thead>
+            <tr>
+                <th>IP</th>
+                <th>MAC</th>
+                <th>Ping</th>
+                <th>Vendor</th>
+                <th>Shelly</th>
+                <th>Firmware</th>
+                <th>Hostname / ID</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in devices %}
+            <tr class="{% if d.is_shelly %}is-shelly{% endif %}{% if d.is_privacy_mac %} is-privacy{% endif %}">
+                <td class="mono">{{ d.ip }}</td>
+                <td class="mono">{{ d.mac }}</td>
+                <td>
+                    {% if d.responded_to_ping %}
+                        <span class="ping-yes">yes</span>
+                    {% else %}
+                        <span class="ping-no">no</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if d.vendor %}
+                        {{ d.vendor }}
+                    {% elif d.is_privacy_mac %}
+                        <span style="color:#888;">(Privacy MAC)</span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    {% if d.is_shelly %}
+                        {% if d.shelly_gen %}
+                            <span class="gen-badge">G{{ d.shelly_gen }}</span>
+                        {% endif %}
+                        {{ d.shelly_model or '?' }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td class="mono">
+                    {{ d.shelly_fw or '' }}
+                </td>
+                <td class="mono">
+                    {{ d.shelly_hostname or '' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer-info">
+        Generated with Stagebox · Scout module v{{ scout_version }}<br>
+        Pipeline: ping sweep → ARP → vendor lookup (IEEE OUI) → Shelly RPC probe (Gen1/2/3/4+) → classification
+    </div>
+</body>
+</html>

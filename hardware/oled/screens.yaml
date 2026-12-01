@@ -1,0 +1,207 @@
+# Stagebox OLED Display Configuration
+# =====================================
+# Screens rotate automatically based on rotation_interval
+# Button short press: next screen
+# Button long press (2-10 s): toggle display on/off
+# Button very long press (>10 s): reset the admin PIN to 0000
+
+display:
+  i2c_bus: 1
+  i2c_address: 0x3C
+  width: 128
+  height: 64
+  rotation_interval: 10   # Sekunden zwischen automatischem Screen-Wechsel
+  button_pin: 4           # GPIO Pin für OLED Button (Argon V5)
+  contrast: 255           # 0-255
+
+# Dynamische Variablen (werden zur Laufzeit ersetzt):
+# {hostname}       - Hostname des Systems
+# {ip_address}     - Primäre IP-Adresse (eth0 oder wlan0)
+# {eth_ip}         - Ethernet IP (oder "---")
+# {wlan_ip}        - WLAN IP (oder "---")
+# {mac_suffix}     - Letzte 3 Bytes der MAC-Adresse (z.B. "A1:B2:C3")
+# {building}       - Aktueller Building-User (oder "---")
+# {device_count}   - Anzahl provisionierter Devices
+# {uptime}         - System-Uptime (z.B. "3d 12:45")
+# {cpu_temp}       - CPU Temperatur (z.B. "45.2°C")
+# {nvme_temp}      - NVMe Temperatur (z.B. "38°C" oder "---")
+# {cpu_load}       - CPU Last (z.B. "12%")
+# {mem_used}       - RAM Nutzung (z.B. "1.2/4.0 GB")
+# {disk_used}      - Disk Nutzung (z.B. "45%")
+# {date}           - Datum (z.B. "10.12.2025")
+# {time}           - Uhrzeit (z.B. "14:35")
+# {time_sec}       - Uhrzeit mit Sekunden (z.B. "14:35:22")
+# {version}        - Stagebox Version (aus VERSION file)
+# {stage_summary}  - Kurzübersicht Stages (z.B. "S0:2 S1:5 S2:3 S3:1 S4:12")
+
+screens:
+  # Screen 1: Splash / Haupt-Identifikation
+  - name: splash
+    enabled: true
+    refresh: 10           # Nur alle 10s aktualisieren (statisch)
+    elements:
+      - type: text
+        content: "STAGEBOX"
+        font: large
+        x: 0
+        y: 5
+      - type: line
+        x1: 0
+        y1: 28
+        x2: 127
+        y2: 28
+      - type: text
+        content: "{ip_address}"
+        font: medium
+        x: 0
+        y: 34
+      - type: text
+        content: "{mac_suffix}"
+        font: medium
+        x: 0
+        y: 51
+
+  # Screen 2: Building Info
+  - name: building
+    enabled: true
+    refresh: 5
+    elements:
+      - type: text
+        content: "Stagebox"
+        font: medium
+        x: 0
+        y: 2
+      - type: text
+        content: "{version}"
+        font: medium
+        x: 75
+        y: 2
+      - type: line
+        x1: 0
+        y1: 20
+        x2: 127
+        y2: 20
+      - type: text
+        content: "Building:"
+        font: small
+        x: 0
+        y: 26
+      - type: text
+        content: "{building}"
+        font: large
+        x: 0
+        y: 40
+
+  # Screen 3: System Status
+  - name: status
+    enabled: true
+    refresh: 1            # Jede Sekunde aktualisieren
+    elements:
+      - type: text
+        content: "System Status"
+        font: small
+        x: 0
+        y: 0
+      - type: line
+        x1: 0
+        y1: 12
+        x2: 127
+        y2: 12
+      - type: text
+        content: "CPU: {cpu_temp}  {cpu_load}"
+        font: small
+        x: 0
+        y: 16
+      - type: text
+        content: "NVMe: {nvme_temp}"
+        font: small
+        x: 0
+        y: 28
+      - type: text
+        content: "RAM: {mem_used}"
+        font: small
+        x: 0
+        y: 40
+      - type: text
+        content: "Disk: {disk_used}"
+        font: small
+        x: 0
+        y: 52
+
+  # Screen 4: Netzwerk
+  - name: network
+    enabled: true
+    refresh: 10
+    elements:
+      - type: text
+        content: "Network"
+        font: medium
+        x: 0
+        y: 0
+      - type: line
+        x1: 0
+        y1: 18
+        x2: 127
+        y2: 18
+      - type: text
+        content: "ETH:  {eth_ip}"
+        font: small
+        x: 0
+        y: 24
+      - type: text
+        content: "WLAN: {wlan_ip}"
+        font: small
+        x: 0
+        y: 38
+      - type: text
+        content: "{hostname}"
+        font: small
+        x: 0
+        y: 52
+
+  # Screen 5: Stage Pipeline
+  - name: pipeline
+    enabled: false
+    refresh: 5
+    elements:
+      - type: text
+        content: "Stage Pipeline"
+        font: small
+        x: center
+        y: 0
+      - type: line
+        x1: 0
+        y1: 12
+        x2: 128
+        y2: 12
+      - type: text
+        content: "{stage_summary}"
+        font: small
+        x: center
+        y: 20
+      - type: text
+        content: "Devices: {device_count}"
+        font: medium
+        x: center
+        y: 38
+      - type: text
+        content: "Uptime: {uptime}"
+        font: small
+        x: center
+        y: 54
+
+  # Screen 6: Uhrzeit (gross)
+  - name: clock
+    enabled: true
+    refresh: 1
+    elements:
+      - type: text
+        content: "{time_sec}"
+        font: large
+        x: center
+        y: 12
+      - type: text
+        content: "{date}"
+        font: medium
+        x: center
+        y: 48
