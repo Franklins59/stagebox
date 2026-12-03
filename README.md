@@ -144,6 +144,28 @@ internet.
 Forgot the PIN? Delete `data/admin.yaml` and restart the service. The factory
 PIN is active again.
 
+## Network connections
+
+Stagebox has no telemetry, no licence check and no account. Once installed,
+it works without an internet connection. It contacts the internet only for
+the following functions:
+
+| When | Where | What for |
+|---|---|---|
+| Start page, at most once a day, and **Stagebox Update** in the admin area | github.com (this repository) | `git fetch` to see whether a newer version exists |
+| Script pool, when you choose the source "GitHub" | raw.githubusercontent.com (`ALLTERCO/shelly-script-examples`) | list and download Shelly's example scripts |
+| **System Updates** in the admin area | the package sources of your operating system | `apt` |
+| `scripts/update_oui.py`, run by hand | standards-oui.ieee.org | refresh the vendor list used by Scout |
+
+Nothing about your installation is transmitted beyond what such a request
+reveals by itself (your IP address). The web interface loads no fonts,
+scripts or images from the internet.
+
+Everything else stays in your local network: Stagebox talks to your Shellys
+directly. The Shellys themselves contact Shelly's servers when they check
+for or install firmware, and they use the Shelly cloud if it is enabled in
+their configuration.
+
 ## Documentation
 
 - User manual: [docs/manual/](docs/manual/) (DE, EN, FR, IT, NL)
