@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1
+
+- Stage 4: new profile `camera.yaml` for the Shelly Cam Window (S1CM-0DXW10).
+  Stage 4 configures nothing on it and marks it as done.
+- Stage 4: devices without a matching profile are no longer reported as a
+  success. The UI shows a warning; failed devices get their own message.
+- Model map: entry for S1CM-0DXW10.
+- Existing buildings do not get new profiles automatically. Copy
+  `data/profiles/camera.yaml` into `buildings/<name>/stagebox/data/profiles/`.
+
 ## 2.0.0
 
 First public release.
