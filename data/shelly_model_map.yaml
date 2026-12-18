@@ -18,6 +18,7 @@
   SNSW-001P16EU: "S1PMPLUS"
   SPSW-004PE16EU: "S4PMPro"        # Shelly Pro 4PM V1 (same display name as V2)
   SPSH-002PE16EU: "DualCoverPro"   # Shelly Pro Dual Cover PM
+  S1CM-0DXW10: "CamWindow"        # Shelly Cam Window (camera, no Stage 4 config)
 
 # Plus / Pro (Gen2) fallback examples
   SHPLG-S: "Plug S"

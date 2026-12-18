@@ -1575,13 +1575,18 @@ const UI = {
                 await this.pollProgress(4, result.job_id);
             }
             
-            // Report honestly: a non-zero failed count means one or more devices
-            // had no matching profile (e.g. a Shelly type not covered yet). Warn so
-            // the user notices and can report the type, instead of a misleading "complete".
+            // Report honestly: devices without a matching profile are skipped by
+            // the backend (not counted as failed), and failed devices are reported
+            // separately. Only show "complete" when neither happened.
             const failed = result.failed || 0;
+            const noProfile = result.no_profile || 0;
+            if (noProfile > 0) {
+                this.showToast(i18n.t('stage.stage4_no_profile', {count: noProfile}), 'warning', 6000);
+            }
             if (failed > 0) {
-                this.showToast(i18n.t('stage.stage4_no_profile', {count: failed}), 'warning', 6000);
-            } else {
+                this.showToast(`${i18n.t('stage.stage4_error')}: ${failed}`, 'error', 6000);
+            }
+            if (noProfile === 0 && failed === 0) {
                 this.showToast(i18n.t('stage.stage4_complete'), 'success');
             }
             window.App.loadDevices();

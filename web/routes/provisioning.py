@@ -688,6 +688,20 @@ def stage4_run():
             else:
                 failed_count += 1
         
+        # Report skipped devices with their reason, so the UI can warn
+        # instead of showing an unconditional success
+        no_profile_count = 0
+        for mac, reason in skipped.items():
+            reason_str = str(reason)
+            if reason_str.startswith('no_matching_profile'):
+                no_profile_count += 1
+            details.append({
+                'mac': mac,
+                'status': 'skipped',
+                'profile': None,
+                'message': reason_str,
+            })
+        
         # Save updated state
         device_manager.state.devices = state_dict.get('devices', {})
         device_manager.save_state()
@@ -699,6 +713,7 @@ def stage4_run():
             'configured': ok_count,
             'failed': failed_count,
             'skipped': len(skipped),
+            'no_profile': no_profile_count,
             'details': details
         })
         

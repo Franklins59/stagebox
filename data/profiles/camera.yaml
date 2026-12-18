@@ -1,0 +1,16 @@
+# Camera Profile
+# For: Shelly cameras (no relays, inputs or covers)
+
+name: Camera
+description: |
+  Placeholder profile for Shelly cameras.
+  Stage 4 configures nothing; the device is only marked as completed.
+
+device_types:
+  - S1CM-0DXW10      # Shelly Cam Window
+
+components: {}
+
+scripts: []
+
+webhooks: []
