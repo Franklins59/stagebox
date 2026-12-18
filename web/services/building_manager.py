@@ -6,6 +6,7 @@ Manages building discovery, activation, and state.
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -113,6 +114,42 @@ def discover_buildings() -> List[Dict[str, Any]]:
     return sorted(buildings, key=lambda b: b['name'])
 
 
+def _seed_missing_profiles(building_data_dir: Path) -> List[str]:
+    """Copy profiles from the global template directory into a building.
+
+    Only profiles missing in the building are copied; existing ones are
+    never overwritten, so per-building customizations are kept. This lets
+    profiles added by an update reach buildings created earlier.
+
+    Returns the list of copied file names. Errors are logged and never
+    block building activation.
+    """
+    copied: List[str] = []
+    template_dir = config.STAGEBOX_ROOT / 'data' / 'profiles'
+    target_dir = building_data_dir / 'profiles'
+
+    if not template_dir.is_dir():
+        return copied
+
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        for src in sorted(template_dir.glob('*.yaml')):
+            # The schema file is documentation only (same rule as mk_new_building.sh)
+            if src.name == '_schema.yaml':
+                continue
+            dst = target_dir / src.name
+            if dst.exists():
+                continue
+            shutil.copy2(src, dst)
+            copied.append(src.name)
+    except Exception as e:
+        print(f"Error seeding profiles into {target_dir}: {e}")
+
+    if copied:
+        print(f"Seeded missing profiles into {target_dir}: {', '.join(copied)}")
+    return copied
+
+
 def activate_building(building_name: str) -> bool:
     """Activate a building by setting up paths and reloading config."""
     building_path = config.BUILDINGS_DIR / building_name / 'stagebox'
@@ -127,6 +164,9 @@ def activate_building(building_name: str) -> bool:
     config.STATE_FILE = config.DATA_DIR / 'ip_state.json'
     config.CONFIG_FILE = config.DATA_DIR / 'config.yaml'
     config.SECRETS_FILE = config.DATA_DIR / 'secrets.yaml'
+    
+    # Bring in profiles added by updates since the building was created
+    _seed_missing_profiles(config.DATA_DIR)
     
     # Initialize device manager core modules
     init_core_modules()

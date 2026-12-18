@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+- Opening a building copies profiles that are missing in it from
+  `data/profiles/`. Existing profiles are never overwritten. New profiles
+  from an update (such as `camera.yaml` in 2.0.1) now reach buildings
+  created earlier without copying them by hand.
+
 ## 2.0.1
 
 - Stage 4: new profile `camera.yaml` for the Shelly Cam Window (S1CM-0DXW10).
